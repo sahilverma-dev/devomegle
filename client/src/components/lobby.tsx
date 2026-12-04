@@ -55,7 +55,7 @@ const Lobby = ({ onStart, onStartText }: Props) => {
           className="pointer-events-none absolute -top-56 left-1/2 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-signal/[0.055] blur-[140px]"
         />
 
-        <div className="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-9 sm:px-6 sm:pt-14">
+        <div className="relative mx-auto w-full max-w-6xl p-4 sm:px-6 sm:pt-8">
           <div className="grid gap-10">
             <div
               className={cn(

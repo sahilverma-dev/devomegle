@@ -28,11 +28,12 @@ export default defineConfig(({ mode }) => {
     plugins: [react()],
     server: {
       port: 3000,
+      allowedHosts: true,
       proxy: target
         ? {
-            "/__/auth": { target, changeOrigin: true, secure: true },
-            "/__/firebase": { target, changeOrigin: true, secure: true },
-          }
+          "/__/auth": { target, changeOrigin: true, secure: true },
+          "/__/firebase": { target, changeOrigin: true, secure: true },
+        }
         : undefined,
     },
     preview: { port: 3000 },
