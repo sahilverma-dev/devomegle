@@ -116,22 +116,18 @@ const Login = () => {
                 <ArrowUpRight className="h-4 w-4 opacity-40" />
               </Button>
 
-              {import.meta.env.DEV && (
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  className="w-full justify-between px-4"
-                  onClick={() => void loginWithGoogle()}
-                >
-                  <span className="flex items-center gap-3">
-                    <GoogleIcon className="h-[18px] w-[18px]" />
-                    Continue with Google
-                  </span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
-                    dev only
-                  </span>
-                </Button>
-              )}
+              <Button
+                variant="secondary"
+                size="lg"
+                className="w-full justify-between px-4"
+                onClick={() => void loginWithGoogle()}
+              >
+                <span className="flex items-center gap-3">
+                  <GoogleIcon className="h-[18px] w-[18px]" />
+                  Continue with Google
+                </span>
+                <ArrowUpRight className="h-4 w-4 opacity-40" />
+              </Button>
 
               {env.useEmulator && (
                 <>

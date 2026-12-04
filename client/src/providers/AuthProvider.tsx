@@ -236,18 +236,8 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
 
     const loginWithGithub = () => loginWithProvider(new GithubAuthProvider());
 
-    /**
-     * Production is GitHub-only. Google stays available while running the Vite
-     * dev server so legacy accounts and provider testing work locally without
-     * shipping a second button.
-     */
-    const loginWithGoogle = () => {
-        if (!import.meta.env.DEV) {
-            toast.error("Google sign-in is only available in development.");
-            return Promise.resolve();
-        }
-        return loginWithProvider(new GoogleAuthProvider());
-    };
+    const loginWithGoogle = () =>
+        loginWithProvider(new GoogleAuthProvider());
 
     // Only used against the Firebase emulator, where OAuth popups are not
     // available. Keeps the two-tab signaling test self-contained.
