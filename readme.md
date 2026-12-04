@@ -92,6 +92,16 @@ Note that Google blocks OAuth in automated browsers, so a headless browser
 cannot complete a Google sign-in regardless of the flow; use the emulator's
 guest login for automated runs.
 
+If GitHub sign-in fails with `auth/account-exists-with-different-credential`
+(for example, an account first created with Google before Google was removed
+from the login screen), remember that the GitHub-only rule is for production.
+The Vite dev server exposes a Google button (and `AuthProvider.loginWithGoogle`
+refuses the call outside `import.meta.env.DEV`) so those accounts can still be
+used locally.
+
+Google sign-in is therefore development-only: production builds show GitHub
+alone, and the guest button appears only with the Firebase emulator.
+
 ### TURN relay
 
 `client/api/turn.js` exchanges the Cloudflare TURN key for short-lived

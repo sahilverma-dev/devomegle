@@ -47,10 +47,21 @@ const POPUP_UNAVAILABLE_CODES = new Set([
 
 const loginErrorMessage = (error: any) => {
     switch (error?.code) {
+        case "auth/account-exists-with-different-credential":
+            return "That email already has an account with a different sign-in method. Sign in with the original method, then link this one.";
+        case "auth/credential-already-in-use":
+            return "That GitHub account is already linked to another Devomegle account.";
+        case "auth/email-mismatch":
+            return "Those two accounts use different email addresses, so they cannot be linked.";
+        case "auth/operation-not-allowed":
+            return "That sign-in method is not enabled for this app yet.";
+        case "auth/popup-blocked":
+            return "Your browser blocked the sign-in popup. Allow popups for this site and try again.";
+        case "auth/popup-closed-by-user":
+        case "auth/cancelled-popup-request":
+            return "Sign-in was cancelled.";
         case "auth/unauthorized-domain":
             return "This domain is not authorised for sign-in yet. Add it in Firebase → Authentication → Settings → Authorised domains.";
-        case "auth/account-exists-with-different-credential":
-            return "That email is already registered with a different sign-in method.";
         case "auth/network-request-failed":
             return "Network error. Check your connection and try again.";
         case "auth/operation-not-supported-in-this-environment":
@@ -225,7 +236,18 @@ const AuthProvider = ({ children }: PropsWithChildren) => {
 
     const loginWithGithub = () => loginWithProvider(new GithubAuthProvider());
 
-    const loginWithGoogle = () => loginWithProvider(new GoogleAuthProvider());
+    /**
+     * Production is GitHub-only. Google stays available while running the Vite
+     * dev server so legacy accounts and provider testing work locally without
+     * shipping a second button.
+     */
+    const loginWithGoogle = () => {
+        if (!import.meta.env.DEV) {
+            toast.error("Google sign-in is only available in development.");
+            return Promise.resolve();
+        }
+        return loginWithProvider(new GoogleAuthProvider());
+    };
 
     // Only used against the Firebase emulator, where OAuth popups are not
     // available. Keeps the two-tab signaling test self-contained.

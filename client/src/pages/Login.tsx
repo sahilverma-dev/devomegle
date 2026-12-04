@@ -1,3 +1,4 @@
+import { FcGoogle as GoogleIcon } from "react-icons/fc";
 import { FaGithub as GithubIcon } from "react-icons/fa";
 import { ArrowUpRight, Ghost } from "lucide-react";
 import { Navigate } from "react-router-dom";
@@ -11,7 +12,7 @@ import { useAuth } from "@/hooks";
 import { env } from "@/lib/env";
 
 const Login = () => {
-  const { user, loginWithGithub, loginAsGuest } = useAuth();
+  const { user, loginWithGithub, loginWithGoogle, loginAsGuest } = useAuth();
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -114,6 +115,23 @@ const Login = () => {
                 </span>
                 <ArrowUpRight className="h-4 w-4 opacity-40" />
               </Button>
+
+              {import.meta.env.DEV && (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  className="w-full justify-between px-4"
+                  onClick={() => void loginWithGoogle()}
+                >
+                  <span className="flex items-center gap-3">
+                    <GoogleIcon className="h-[18px] w-[18px]" />
+                    Continue with Google
+                  </span>
+                  <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
+                    dev only
+                  </span>
+                </Button>
+              )}
 
               {env.useEmulator && (
                 <>
