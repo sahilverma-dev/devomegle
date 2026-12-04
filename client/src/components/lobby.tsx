@@ -3,15 +3,12 @@ import {
   Camera,
   MessagesSquare,
   Mic,
-  ShieldCheck,
   Video,
-  Volume2,
 } from "lucide-react";
 import { useState } from "react";
 
 import DeviceCheck from "./device-check";
 import Header from "./header";
-import MatchGraphic from "./match-graphic";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,13 +18,6 @@ interface Props {
   onStart: () => void | Promise<void>;
   onStartText: () => void | Promise<void>;
 }
-
-const BRIEF_ROWS = [
-  { label: "Transport", value: "WebRTC" },
-  { label: "Rooms", value: "Ephemeral" },
-  { label: "Recording", value: "None" },
-  { label: "Media", value: "On-device" },
-];
 
 const STEPS = [
   {
@@ -65,7 +55,7 @@ const Lobby = ({ onStart, onStartText }: Props) => {
         />
 
         <div className="relative mx-auto w-full max-w-6xl px-4 pb-16 pt-9 sm:px-6 sm:pt-14">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_312px] lg:gap-12">
+          <div className="grid gap-10">
             <div className="animate-fade-up">
               {view === "devices" ? (
                 <DeviceCheck
@@ -75,28 +65,7 @@ const Lobby = ({ onStart, onStartText }: Props) => {
                 />
               ) : (
                 <>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Badge variant="signal">
-                      <StatusDot tone="live" pulse />
-                      live
-                    </Badge>
-                    <span className="eyebrow">peer-to-peer chat</span>
-                  </div>
-
-                  <h1 className="mt-5 text-[38px] font-medium leading-[0.98] tracking-[-0.045em] sm:text-[54px]">
-                    Say hello to
-                    <br />
-                    <span className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-transparent">
-                      the next developer.
-                    </span>
-                  </h1>
-
-                  <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground">
-                    One tap opens a room. A stranger joins. Talk code, trade ideas,
-                    or just say hi — then move on whenever you like.
-                  </p>
-
-                  <div className="mt-9">
+                  <div>
                     <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                       <h2 className="text-[17px] font-medium tracking-[-0.02em]">
                         Start Chatting
@@ -218,93 +187,32 @@ const Lobby = ({ onStart, onStartText }: Props) => {
                       </Card>
                     </div>
                   </div>
+
+                  <div className="mt-12">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Badge variant="signal">
+                        <StatusDot tone="live" pulse />
+                        live
+                      </Badge>
+                      <span className="eyebrow">peer-to-peer chat</span>
+                    </div>
+
+                    <h1 className="mt-5 text-[38px] font-medium leading-[0.98] tracking-[-0.045em] sm:text-[54px]">
+                      Say hello to
+                      <br />
+                      <span className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-transparent">
+                        the next developer.
+                      </span>
+                    </h1>
+
+                    <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted-foreground">
+                      One tap opens a room. A stranger joins. Talk code, trade
+                      ideas, or just say hi — then move on whenever you like.
+                    </p>
+                  </div>
                 </>
               )}
             </div>
-
-            <aside className="flex flex-col gap-3 lg:pt-1">
-              <Card className="corner-ticks hidden overflow-hidden p-4 pb-0 lg:block">
-                <div className="flex items-center justify-between">
-                  <span className="eyebrow">connection diagram</span>
-                  <span className="font-mono text-[10px] tracking-[0.14em] text-faint">
-                    fig. 01
-                  </span>
-                </div>
-                <MatchGraphic className="-mx-2 mt-2 h-auto w-[calc(100%+1rem)]" />
-              </Card>
-
-              {view === "choose" ? (
-                <Card className="p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="eyebrow">session brief</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal">
-                      ready
-                    </span>
-                  </div>
-
-                  <dl className="mt-4 divide-y divide-white/[0.06] border-y border-white/[0.06]">
-                    {BRIEF_ROWS.map((row) => (
-                      <div
-                        key={row.label}
-                        className="flex items-center justify-between gap-3 py-2.5"
-                      >
-                        <dt className="text-[12px] text-faint">{row.label}</dt>
-                        <dd className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-                          {row.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <div className="mt-4 flex gap-2.5 rounded-xl border border-white/[0.06] bg-black/30 p-3">
-                    <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal" />
-                    <p className="text-[12px] leading-relaxed text-muted-foreground">
-                      Conversations are peer-to-peer. When either side leaves,
-                      the room is deleted.
-                    </p>
-                  </div>
-                </Card>
-              ) : (
-                <Card className="p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="eyebrow">preflight</span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal">
-                      before match
-                    </span>
-                  </div>
-
-                  <ul className="mt-4 space-y-3">
-                    <li className="flex gap-2.5">
-                      <Camera className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal" />
-                      <p className="text-[12px] leading-relaxed text-muted-foreground">
-                        Frame your face. The preview is mirrored, exactly like
-                        the call.
-                      </p>
-                    </li>
-                    <li className="flex gap-2.5">
-                      <Mic className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal" />
-                      <p className="text-[12px] leading-relaxed text-muted-foreground">
-                        Say a line and watch the input meter move.
-                      </p>
-                    </li>
-                    <li className="flex gap-2.5">
-                      <Volume2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal" />
-                      <p className="text-[12px] leading-relaxed text-muted-foreground">
-                        Play a test sound and pick the speaker you can hear.
-                      </p>
-                    </li>
-                  </ul>
-
-                  <div className="mt-4 flex gap-2.5 rounded-xl border border-white/[0.06] bg-black/30 p-3">
-                    <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-signal" />
-                    <p className="text-[12px] leading-relaxed text-muted-foreground">
-                      Camera and microphone stay on this device. No room opens
-                      until you press find a match.
-                    </p>
-                  </div>
-                </Card>
-              )}
-            </aside>
           </div>
 
           <section className="mt-12 border-t border-white/[0.06] pt-8 sm:mt-16">

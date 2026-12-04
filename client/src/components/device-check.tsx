@@ -288,85 +288,103 @@ const DeviceCheck = ({ onReady, onBack, onUseText }: Props) => {
         back to lobby
       </button>
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <Badge variant="signal">
-          <Video className="h-3 w-3" />
-          device check
-        </Badge>
-        <span className="eyebrow">before you match</span>
+      <div className="mt-5 sm:ml-auto sm:max-w-2xl sm:text-right">
+        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+          <Badge variant="signal">
+            <Video className="h-3 w-3" />
+            device check
+          </Badge>
+        </div>
+
+        <h1 className="mt-4 text-[30px] font-medium leading-[1.02] tracking-[-0.04em] sm:text-[40px]">
+          Look and sound right
+          <br />
+          <span className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-transparent">
+            before you go live.
+          </span>
+        </h1>
+        <p className="mt-3 max-w-lg text-[14px] leading-relaxed text-muted-foreground sm:ml-auto">
+          Move your head, say a line, and pick the speaker you want to hear from.
+          Nothing is recorded, and no room opens until you press find a match.
+        </p>
       </div>
 
-      <h1 className="mt-4 max-w-xl text-[30px] font-medium leading-[1.02] tracking-[-0.04em] sm:text-[40px]">
-        Look and sound right
-        <br />
-        <span className="bg-gradient-to-b from-white to-white/50 bg-clip-text text-transparent">
-          before you go live.
-        </span>
-      </h1>
-      <p className="mt-4 max-w-lg text-[14px] leading-relaxed text-muted-foreground">
-        Move your head, say a line, and pick the speaker you want to hear from.
-        Nothing is recorded, and no room opens until you press find a match.
-      </p>
-
       <Card className="mt-6 overflow-hidden">
-        <div className="relative aspect-[16/10] bg-[#050506] sm:aspect-video">
-          <video
-            ref={previewRef}
-            autoPlay
-            muted
-            playsInline
-            aria-label="Camera preview"
-            className="h-full w-full -scale-x-100 object-cover"
-          />
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_360px]">
+          <div
+            className={cn(
+              "t-skel relative aspect-[16/10] overflow-hidden bg-[#050506] sm:aspect-video lg:aspect-auto lg:min-h-[460px]",
+              ready && "is-revealed"
+            )}
+          >
+            <div className="t-skel-content absolute inset-0">
+              <video
+                ref={previewRef}
+                autoPlay
+                muted
+                playsInline
+                aria-label="Camera preview"
+                className="absolute inset-0 h-full w-full -scale-x-100 object-cover"
+              />
 
-          <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-black/50 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/80 backdrop-blur-md">
-            <StatusDot
-              tone={errorMessage ? "danger" : requesting ? "pending" : "live"}
-              pulse={requesting}
-              className="h-1 w-1"
-            />
-            {errorMessage ? "blocked" : requesting ? "permission" : "preview"}
-          </div>
-
-          {ready && !isLocalVideoActive && (
-            <div className="absolute inset-0 grid place-items-center bg-[#08090a]">
-              <div className="flex flex-col items-center gap-2">
-                <CameraOff className="h-6 w-6 text-white/40" />
-                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-faint">
-                  camera off
-                </p>
-              </div>
-            </div>
-          )}
-
-          {!errorMessage && (
-            <div className="absolute inset-x-0 bottom-0 z-[5] flex items-end justify-between gap-3 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3">
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">
-                  {isLocalMicActive ? "input" : "mic off"}
-                </span>
-                <MicMeter
-                  stream={localStream}
-                  active={ready && isLocalMicActive}
+              <div className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-black/50 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.14em] text-white/80 backdrop-blur-md">
+                <StatusDot
+                  tone={errorMessage ? "danger" : requesting ? "pending" : "live"}
+                  pulse={requesting}
+                  className="h-1 w-1"
                 />
+                {errorMessage ? "blocked" : requesting ? "permission" : "preview"}
               </div>
-              <span className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-white/40 sm:block">
-                {isLocalMicActive ? "say something" : "unmute to test"}
-              </span>
-            </div>
-          )}
 
-          {(requesting || errorMessage) && (
-            <div className="absolute inset-0 z-20 grid place-items-center bg-[#060607]/95 p-6 text-center backdrop-blur-sm">
-              {requesting ? (
-                <div className="flex flex-col items-center gap-3">
+              {ready && !isLocalVideoActive && (
+                <div className="absolute inset-0 grid place-items-center bg-[#08090a]">
+                  <div className="flex flex-col items-center gap-2">
+                    <CameraOff className="h-6 w-6 text-white/40" />
+                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-faint">
+                      camera off
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {!errorMessage && (
+                <div className="absolute inset-x-0 bottom-0 z-[5] flex items-end justify-between gap-3 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/55">
+                      {isLocalMicActive ? "input" : "mic off"}
+                    </span>
+                    <MicMeter
+                      stream={localStream}
+                      active={ready && isLocalMicActive}
+                    />
+                  </div>
+                  <span className="hidden font-mono text-[9px] uppercase tracking-[0.14em] text-white/40 sm:block">
+                    {isLocalMicActive ? "say something" : "unmute to test"}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div
+              className="t-skel-skeleton pointer-events-none absolute inset-0 overflow-hidden bg-[#08090b]"
+              aria-hidden={ready || Boolean(errorMessage)}
+            >
+              <div className="is-pulsing absolute inset-0">
+                <div className="absolute left-3 top-3 h-5 w-20 rounded-md bg-white/[0.06]" />
+                <div className="absolute bottom-3 left-3 h-3 w-28 rounded-full bg-white/[0.06]" />
+              </div>
+              <div className="absolute inset-0 grid place-items-center px-6 text-center">
+                <div className="flex max-w-xs flex-col items-center gap-3">
                   <Spinner className="h-5 w-5" label="Waiting for permission" />
-                  <p className="max-w-xs text-[13px] leading-relaxed text-muted-foreground">
-                    Waiting for camera and microphone permission. Allow access
-                    in your browser to continue.
+                  <p className="text-[13px] leading-relaxed text-muted-foreground">
+                    Allow camera and microphone access to see yourself here.
                   </p>
                 </div>
-              ) : (
+              </div>
+            </div>
+
+            {errorMessage && (
+              <div className="absolute inset-0 z-20 grid place-items-center bg-[#060607]/95 p-6 text-center backdrop-blur-sm">
                 <div className="flex flex-col items-center gap-3">
                   <span className="grid h-10 w-10 place-items-center rounded-xl border border-danger/25 bg-danger/10">
                     <AlertTriangle className="h-4 w-4 text-danger" />
@@ -395,134 +413,145 @@ const DeviceCheck = ({ onReady, onBack, onUseText }: Props) => {
                     </Button>
                   </div>
                 </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="border-t border-white/[0.06] p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3">
-            <span className="eyebrow">devices</span>
-            <button
-              type="button"
-              onClick={() => void refresh()}
-              aria-label="Refresh devices"
-              className="grid h-6 w-6 place-items-center rounded-md text-faint transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
-            >
-              <RefreshCw className="h-3 w-3" />
-            </button>
+              </div>
+            )}
           </div>
 
-          <div className="mt-3 grid gap-3 sm:grid-cols-3">
-            <DeviceSelect
-              label="camera"
-              icon={<Camera className="h-3 w-3" />}
-              devices={cameras}
-              value={cameraValue}
-              disabled={devicesDisabled}
-              onChange={(deviceId) => void pickInput("video", deviceId)}
-            />
-            <DeviceSelect
-              label="microphone"
-              icon={<Mic className="h-3 w-3" />}
-              devices={microphones}
-              value={microphoneValue}
-              disabled={devicesDisabled}
-              onChange={(deviceId) => void pickInput("audio", deviceId)}
-            />
-            <DeviceSelect
-              label="speaker"
-              icon={<Volume2 className="h-3 w-3" />}
-              devices={speakers}
-              value={speakerValue}
-              disabled={devicesDisabled || !AUDIO_OUTPUT_SUPPORTED}
-              emptyLabel={
-                AUDIO_OUTPUT_SUPPORTED
-                  ? "No speaker found"
-                  : "Use system default"
-              }
-              onChange={pickOutput}
-            />
-          </div>
-
-          {!AUDIO_OUTPUT_SUPPORTED && (
-            <p className="mt-2.5 text-[11px] leading-relaxed text-faint">
-              This browser cannot switch speakers from the page. Audio will play
-              on your system default output.
-            </p>
-          )}
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
-            <div className="flex items-center gap-1.5">
-              <Button
+          <div className="flex flex-col border-t border-white/[0.06] p-4 sm:p-5 lg:border-l lg:border-t-0">
+            <div className="flex items-center justify-between gap-3">
+              <span className="eyebrow">devices</span>
+              <button
                 type="button"
-                size="iconSm"
-                variant={isLocalMicActive ? "secondary" : "destructiveSoft"}
-                aria-label={isLocalMicActive ? "Mute microphone" : "Unmute microphone"}
-                aria-pressed={isLocalMicActive}
-                disabled={!ready}
-                onClick={toggleLocalMic}
+                onClick={() => void refresh()}
+                aria-label="Refresh devices"
+                className="grid h-6 w-6 place-items-center rounded-md text-faint transition-colors hover:bg-white/[0.06] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60"
               >
-                {isLocalMicActive ? (
-                  <Mic className="h-4 w-4" />
-                ) : (
-                  <MicOff className="h-4 w-4" />
-                )}
-              </Button>
-              <Button
-                type="button"
-                size="iconSm"
-                variant={isLocalVideoActive ? "secondary" : "destructiveSoft"}
-                aria-label={isLocalVideoActive ? "Turn camera off" : "Turn camera on"}
-                aria-pressed={isLocalVideoActive}
-                disabled={!ready}
-                onClick={toggleLocalVideo}
-              >
-                {isLocalVideoActive ? (
-                  <Camera className="h-4 w-4" />
-                ) : (
-                  <CameraOff className="h-4 w-4" />
-                )}
-              </Button>
-              <span className="ml-1 hidden font-mono text-[9px] uppercase tracking-[0.14em] text-faint sm:block">
-                test the toggles
-              </span>
+                <RefreshCw className="h-3 w-3" />
+              </button>
             </div>
 
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={!chimeUrl || playingTest || !ready}
-              onClick={() => void playTestSound()}
-            >
-              <Volume2 className="h-3.5 w-3.5" />
-              {playingTest ? "Playing..." : "Test speaker"}
-            </Button>
-          </div>
-
-          <div className="mt-5 flex flex-col-reverse gap-2 border-t border-white/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-[18rem] text-[11px] leading-relaxed text-faint">
-              You can switch devices again inside the call.
-            </p>
-            <Button
-              size="lg"
-              data-testid="find-match"
-              disabled={!ready || starting}
-              onClick={() => void handleStart()}
-              className="group w-full sm:w-auto"
-            >
-              {starting ? (
-                <Spinner className="h-4 w-4" label="Opening a room" />
-              ) : null}
-              Find a match
-              <ArrowRight
-                className={cn(
-                  "h-4 w-4 opacity-60 transition-transform duration-200",
-                  ready && "group-hover:translate-x-0.5"
-                )}
+            <div className="mt-3 grid gap-3">
+              <DeviceSelect
+                label="camera"
+                icon={<Camera className="h-3 w-3" />}
+                devices={cameras}
+                value={cameraValue}
+                disabled={devicesDisabled}
+                onChange={(deviceId) => void pickInput("video", deviceId)}
               />
-            </Button>
+              <DeviceSelect
+                label="microphone"
+                icon={<Mic className="h-3 w-3" />}
+                devices={microphones}
+                value={microphoneValue}
+                disabled={devicesDisabled}
+                onChange={(deviceId) => void pickInput("audio", deviceId)}
+              />
+              <DeviceSelect
+                label="speaker"
+                icon={<Volume2 className="h-3 w-3" />}
+                devices={speakers}
+                value={speakerValue}
+                disabled={devicesDisabled || !AUDIO_OUTPUT_SUPPORTED}
+                emptyLabel={
+                  AUDIO_OUTPUT_SUPPORTED
+                    ? "No speaker found"
+                    : "Use system default"
+                }
+                onChange={pickOutput}
+              />
+            </div>
+
+            {!AUDIO_OUTPUT_SUPPORTED && (
+              <p className="mt-2.5 text-[11px] leading-relaxed text-faint">
+                This browser cannot switch speakers from the page. Audio will play
+                on your system default output.
+              </p>
+            )}
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
+              <div className="flex items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="iconSm"
+                  variant={isLocalMicActive ? "secondary" : "destructiveSoft"}
+                  aria-label={isLocalMicActive ? "Mute microphone" : "Unmute microphone"}
+                  aria-pressed={isLocalMicActive}
+                  disabled={!ready}
+                  onClick={toggleLocalMic}
+                >
+                  <span
+                    className="t-icon-swap"
+                    data-state={isLocalMicActive ? "a" : "b"}
+                    aria-hidden="true"
+                  >
+                    <span className="t-icon" data-icon="a">
+                      <Mic className="h-4 w-4" />
+                    </span>
+                    <span className="t-icon" data-icon="b">
+                      <MicOff className="h-4 w-4" />
+                    </span>
+                  </span>
+                </Button>
+                <Button
+                  type="button"
+                  size="iconSm"
+                  variant={isLocalVideoActive ? "secondary" : "destructiveSoft"}
+                  aria-label={isLocalVideoActive ? "Turn camera off" : "Turn camera on"}
+                  aria-pressed={isLocalVideoActive}
+                  disabled={!ready}
+                  onClick={toggleLocalVideo}
+                >
+                  <span
+                    className="t-icon-swap"
+                    data-state={isLocalVideoActive ? "a" : "b"}
+                    aria-hidden="true"
+                  >
+                    <span className="t-icon" data-icon="a">
+                      <Camera className="h-4 w-4" />
+                    </span>
+                    <span className="t-icon" data-icon="b">
+                      <CameraOff className="h-4 w-4" />
+                    </span>
+                  </span>
+                </Button>
+              </div>
+
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={!chimeUrl || playingTest || !ready}
+                onClick={() => void playTestSound()}
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                {playingTest ? "Playing..." : "Test speaker"}
+              </Button>
+            </div>
+
+            <div className="mt-5 border-t border-white/[0.06] pt-4 lg:mt-auto">
+              <Button
+                size="lg"
+                data-testid="find-match"
+                disabled={!ready || starting}
+                onClick={() => void handleStart()}
+                className="group w-full"
+              >
+                {starting ? (
+                  <Spinner className="h-4 w-4" label="Opening a room" />
+                ) : null}
+                Find a match
+                <ArrowRight
+                  className={cn(
+                    "h-4 w-4 opacity-60 transition-transform duration-200",
+                    ready && "group-hover:translate-x-0.5"
+                  )}
+                />
+              </Button>
+              <p className="mt-2 text-center text-[11px] leading-relaxed text-faint">
+                You can switch devices again inside the call.
+              </p>
+            </div>
           </div>
         </div>
       </Card>
