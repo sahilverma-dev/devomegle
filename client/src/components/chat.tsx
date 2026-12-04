@@ -35,6 +35,7 @@ import type { SignalUser } from "@/firebase/rooms";
 import type { ChatStatus } from "@/hooks/useMatchMaking";
 import type { MediaMode } from "@/providers/WebRTCProvider";
 import { safeGithubUrl } from "@/lib/github";
+import { applyAudioOutput } from "@/lib/media";
 import {
   readFlipped,
   readVideoLayout,
@@ -265,6 +266,7 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
     isLocalVideoActive,
     isRemoteMicActive,
     isRemoteVideoActive,
+    audioOutputId,
     toggleLocalMic,
     toggleLocalVideo,
     sendChatMessage,
@@ -315,6 +317,11 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
       remoteVideoRef.current.srcObject = remoteStream;
     }
   }, [remoteStream]);
+
+  // Route the stranger's voice to the speaker chosen during the device check.
+  useEffect(() => {
+    void applyAudioOutput(remoteVideoRef.current, audioOutputId);
+  }, [audioOutputId, remoteStream]);
 
   useEffect(() => {
     messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });

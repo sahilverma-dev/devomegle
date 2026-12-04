@@ -52,6 +52,8 @@ rides on an `RTCDataChannel`.
 ## Features
 
 - Random one-to-one matching for video or text chat, never across modes
+- Pre-room device check: camera preview, live mic meter, and camera /
+  microphone / speaker pickers that carry into the call
 - Atomic room claiming (no double matches) that also converges simultaneous searches
 - Microphone and camera toggles, reflected on the other side
 - End Chat and Next Person

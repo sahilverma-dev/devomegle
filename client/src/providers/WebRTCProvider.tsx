@@ -8,6 +8,11 @@ import {
   useState,
 } from "react";
 import { STUN_ONLY_ICE_SERVERS, loadIceServers } from "@/lib/turn";
+import {
+  readDevicePreferences,
+  writeDevicePreferences,
+  type DevicePreferences,
+} from "@/lib/device-preferences";
 
 export type MediaMode = "video" | "text";
 
@@ -52,6 +57,8 @@ interface WebRTCContextValue {
     kind: "audio" | "video",
     deviceId: string
   ) => Promise<boolean>;
+  audioOutputId: string | null;
+  setAudioOutput: (deviceId: string | null) => void;
   sendChatMessage: (text: string) => void;
   clearChat: () => void;
 }
@@ -82,6 +89,14 @@ export const WebRTCProvider = ({ children }: PropsWithChildren) => {
   >(null);
   const micActiveRef = useRef(true);
   const videoActiveRef = useRef(true);
+  /** Device choices survive reloads so returning users keep their setup. */
+  const [devicePreferences, setDevicePreferences] = useState<DevicePreferences>(
+    readDevicePreferences
+  );
+  const devicePreferencesRef = useRef(devicePreferences);
+  devicePreferencesRef.current = devicePreferences;
+  /** StrictMode mounts a device check twice; share one capture instead. */
+  const prepareInFlightRef = useRef<Promise<MediaStream | null> | null>(null);
 
   const [localStream, setLocalStream] = useState<MediaStream | null>(null);
   const [remoteStream, setRemoteStream] = useState<MediaStream | null>(null);
@@ -155,52 +170,105 @@ export const WebRTCProvider = ({ children }: PropsWithChildren) => {
     [handleChannelMessage, sendControlState]
   );
 
-  const prepareMedia = useCallback(async (nextMode: MediaMode) => {
-    // Resolve TURN credentials while the camera prompt is on screen.
-    const iceServersPromise = loadIceServers().then((iceServers) => {
-      iceServersRef.current = iceServers;
-      return iceServers;
-    });
+  /**
+   * A saved device can disappear between sessions. When an exact constraint
+   * fails we forget the stale inputs and ask for the defaults once, so a
+   * returning user is never locked out by an unplugged headset.
+   */
+  const acquireStream = useCallback(async () => {
+    const preferences = devicePreferencesRef.current;
+    const constraints: MediaStreamConstraints = {
+      audio: preferences.audioInputId
+        ? { deviceId: { exact: preferences.audioInputId } }
+        : true,
+      video: preferences.videoInputId
+        ? { deviceId: { exact: preferences.videoInputId } }
+        : true,
+    };
 
-    if (nextMode === "text") {
-      stopStream(localStreamRef.current);
-      localStreamRef.current = null;
-      setLocalStream(null);
-      setMode("text");
-      await iceServersPromise;
-      return null;
+    try {
+      return await navigator.mediaDevices.getUserMedia(constraints);
+    } catch (error) {
+      const name = error instanceof DOMException ? error.name : "";
+      const missingDevice =
+        name === "OverconstrainedError" ||
+        name === "NotFoundError" ||
+        name === "DevicesNotFoundError";
+
+      if (!missingDevice) throw error;
+
+      const cleared: DevicePreferences = {
+        ...preferences,
+        audioInputId: null,
+        videoInputId: null,
+      };
+      devicePreferencesRef.current = cleared;
+      setDevicePreferences(cleared);
+      writeDevicePreferences(cleared);
+
+      return navigator.mediaDevices.getUserMedia({ audio: true, video: true });
     }
-
-    const current = localStreamRef.current;
-    const hasLiveTracks =
-      current?.getTracks().some((track) => track.readyState === "live") ?? false;
-
-    if (current && hasLiveTracks) {
-      setMode("video");
-      setLocalStream(current);
-      await iceServersPromise;
-      return current;
-    }
-
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true,
-      video: true,
-    });
-
-    localStreamRef.current = stream;
-    micActiveRef.current = stream.getAudioTracks().every((track) => track.enabled);
-    videoActiveRef.current = stream
-      .getVideoTracks()
-      .every((track) => track.enabled);
-    setIsLocalMicActive(micActiveRef.current);
-    setIsLocalVideoActive(videoActiveRef.current);
-    setLocalStream(stream);
-    setMode("video");
-
-    await iceServersPromise;
-
-    return stream;
   }, []);
+
+  const prepareMedia = useCallback(
+    async (nextMode: MediaMode) => {
+      // Resolve TURN credentials while the camera prompt is on screen.
+      const iceServersPromise = loadIceServers().then((iceServers) => {
+        iceServersRef.current = iceServers;
+        return iceServers;
+      });
+
+      if (nextMode === "text") {
+        stopStream(localStreamRef.current);
+        localStreamRef.current = null;
+        setLocalStream(null);
+        setMode("text");
+        await iceServersPromise;
+        return null;
+      }
+
+      const current = localStreamRef.current;
+      const hasLiveTracks =
+        current?.getTracks().some((track) => track.readyState === "live") ??
+        false;
+
+      if (current && hasLiveTracks) {
+        setMode("video");
+        setLocalStream(current);
+        await iceServersPromise;
+        return current;
+      }
+
+      if (!prepareInFlightRef.current) {
+        prepareInFlightRef.current = (async () => {
+          const stream = await acquireStream();
+
+          localStreamRef.current = stream;
+          micActiveRef.current = stream
+            .getAudioTracks()
+            .every((track) => track.enabled);
+          videoActiveRef.current = stream
+            .getVideoTracks()
+            .every((track) => track.enabled);
+          setIsLocalMicActive(micActiveRef.current);
+          setIsLocalVideoActive(videoActiveRef.current);
+          setLocalStream(stream);
+          setMode("video");
+
+          return stream;
+        })();
+      }
+
+      try {
+        const stream = await prepareInFlightRef.current;
+        await iceServersPromise;
+        return stream;
+      } finally {
+        prepareInFlightRef.current = null;
+      }
+    },
+    [acquireStream]
+  );
 
   const stopMedia = useCallback(() => {
     stopStream(localStreamRef.current);
@@ -476,10 +544,29 @@ export const WebRTCProvider = ({ children }: PropsWithChildren) => {
       // A new MediaStream identity makes the local preview re-read its tracks.
       setLocalStream(new MediaStream(current.getTracks()));
 
+      const preferences = devicePreferencesRef.current;
+      const nextPreferences: DevicePreferences =
+        kind === "audio"
+          ? { ...preferences, audioInputId: deviceId }
+          : { ...preferences, videoInputId: deviceId };
+      devicePreferencesRef.current = nextPreferences;
+      setDevicePreferences(nextPreferences);
+      writeDevicePreferences(nextPreferences);
+
       return true;
     },
     []
   );
+
+  const setAudioOutput = useCallback((deviceId: string | null) => {
+    const nextPreferences: DevicePreferences = {
+      ...devicePreferencesRef.current,
+      audioOutputId: deviceId || null,
+    };
+    devicePreferencesRef.current = nextPreferences;
+    setDevicePreferences(nextPreferences);
+    writeDevicePreferences(nextPreferences);
+  }, []);
 
   const sendChatMessage = useCallback((text: string) => {
     const trimmed = text.trim();
@@ -541,6 +628,8 @@ export const WebRTCProvider = ({ children }: PropsWithChildren) => {
         toggleLocalMic,
         toggleLocalVideo,
         selectDevice,
+        audioOutputId: devicePreferences.audioOutputId,
+        setAudioOutput,
         sendChatMessage,
         clearChat,
       }}

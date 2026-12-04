@@ -104,6 +104,7 @@ const openUser = async (
 
 const startVideo = async (page: Page) => {
   await page.getByRole("button", { name: "Start Video Chat" }).click();
+  await page.getByTestId("find-match").click();
 };
 
 const startText = async (page: Page) => {
@@ -191,6 +192,35 @@ test.describe("firestore signaling", () => {
     } finally {
       await creator.context.close();
       await joiner.context.close();
+    }
+  });
+
+  test("device check holds the room until the user confirms", async ({
+    browser,
+    request,
+  }) => {
+    await clearRooms(request);
+
+    const user = await openUser(browser, { trackCounter: true });
+
+    try {
+      await user.page.getByRole("button", { name: "Start Video Chat" }).click();
+
+      await expect(user.page.getByTestId("device-check")).toBeVisible();
+      await expect(user.page.getByTestId("find-match")).toBeEnabled();
+      await expect.poll(() => liveVideoTracks(user.page)).toBe(1);
+
+      // A preview is not a room: nothing may be claimable yet.
+      await expect.poll(() => roomCount(request)).toBe(0);
+
+      await user.page.getByTestId("device-check-back").click();
+      await expect(user.page.getByText("Start Chatting")).toBeVisible();
+
+      // Backing out must release the camera light as well.
+      await expect.poll(() => liveVideoTracks(user.page)).toBe(0);
+      await expect.poll(() => roomCount(request)).toBe(0);
+    } finally {
+      await user.context.close();
     }
   });
 
