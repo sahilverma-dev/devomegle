@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StatusDot } from "@/components/ui/status-dot";
+import { cn } from "@/lib/utils";
 
 interface Props {
   onStart: () => void | Promise<void>;
@@ -54,9 +55,15 @@ const Lobby = ({ onStart, onStartText }: Props) => {
           className="pointer-events-none absolute -top-56 left-1/2 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-signal/[0.055] blur-[140px]"
         />
 
-        <div className="relative mx-auto w-full max-w-6xl px-4 pb-16 pt-9 sm:px-6 sm:pt-14">
+        <div className="relative mx-auto w-full max-w-6xl px-4 pb-12 pt-9 sm:px-6 sm:pt-14">
           <div className="grid gap-10">
-            <div className="animate-fade-up">
+            <div
+              className={cn(
+                "animate-fade-up",
+                view === "choose" &&
+                  "flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12"
+              )}
+            >
               {view === "devices" ? (
                 <DeviceCheck
                   onReady={onStart}
@@ -65,130 +72,7 @@ const Lobby = ({ onStart, onStartText }: Props) => {
                 />
               ) : (
                 <>
-                  <div>
-                    <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                      <h2 className="text-[17px] font-medium tracking-[-0.02em]">
-                        Start Chatting
-                      </h2>
-                      <p className="text-[13px] text-muted-foreground">
-                        Choose how you want to connect.
-                      </p>
-                    </div>
-
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <Card className="group relative overflow-hidden p-5 transition-colors duration-200 hover:border-white/[0.14]">
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                        />
-                        <div className="flex items-start justify-between">
-                          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.05] shadow-tactile">
-                            <Video className="h-[18px] w-[18px]" />
-                          </span>
-                          <span className="font-mono text-[10px] tracking-[0.16em] text-faint">
-                            01
-                          </span>
-                        </div>
-
-                        <h3 className="mt-4 text-[17px] font-medium tracking-[-0.02em]">
-                          Video chat
-                        </h3>
-                        <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-                          Face to face with a random developer. Camera and mic stay
-                          on your device.
-                        </p>
-
-                        <ul className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
-                          <li className="flex items-center justify-between gap-3">
-                            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-                              <Camera className="h-3 w-3" />
-                              camera
-                            </span>
-                            <span className="text-[11px] text-muted-foreground">
-                              required
-                            </span>
-                          </li>
-                          <li className="flex items-center justify-between gap-3">
-                            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-                              <Mic className="h-3 w-3" />
-                              microphone
-                            </span>
-                            <span className="text-[11px] text-muted-foreground">
-                              required
-                            </span>
-                          </li>
-                        </ul>
-
-                        <Button
-                          size="lg"
-                          className="mt-5 w-full"
-                          onClick={() => setView("devices")}
-                        >
-                          Start Video Chat
-                          <ArrowRight className="h-4 w-4 opacity-60 transition-transform duration-200 group-hover:translate-x-0.5" />
-                        </Button>
-                        <p className="mt-2 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
-                          camera + mic check first
-                        </p>
-                      </Card>
-
-                      <Card className="group relative overflow-hidden p-5 transition-colors duration-200 hover:border-white/[0.14]">
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                        />
-                        <div className="flex items-start justify-between">
-                          <span className="grid h-10 w-10 place-items-center rounded-xl border border-white/10 bg-white/[0.05] shadow-tactile">
-                            <MessagesSquare className="h-[18px] w-[18px]" />
-                          </span>
-                          <span className="font-mono text-[10px] tracking-[0.16em] text-faint">
-                            02
-                          </span>
-                        </div>
-
-                        <h3 className="mt-4 text-[17px] font-medium tracking-[-0.02em]">
-                          Text chat
-                        </h3>
-                        <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-                          A quiet room for words. No camera, no microphone, no
-                          permission prompts.
-                        </p>
-
-                        <ul className="mt-4 space-y-2.5 border-t border-white/[0.06] pt-4">
-                          <li className="flex items-center justify-between gap-3">
-                            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-                              <Camera className="h-3 w-3" />
-                              camera
-                            </span>
-                            <span className="text-[11px] text-muted-foreground">
-                              off
-                            </span>
-                          </li>
-                          <li className="flex items-center justify-between gap-3">
-                            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
-                              <Mic className="h-3 w-3" />
-                              microphone
-                            </span>
-                            <span className="text-[11px] text-muted-foreground">
-                              off
-                            </span>
-                          </li>
-                        </ul>
-
-                        <Button
-                          size="lg"
-                          variant="secondary"
-                          className="mt-5 w-full"
-                          onClick={() => void onStartText()}
-                        >
-                          Start Text Chat
-                          <ArrowRight className="h-4 w-4 opacity-60 transition-transform duration-200 group-hover:translate-x-0.5" />
-                        </Button>
-                      </Card>
-                    </div>
-                  </div>
-
-                  <div className="mt-12">
+                  <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-3">
                       <Badge variant="signal">
                         <StatusDot tone="live" pulse />
@@ -210,12 +94,118 @@ const Lobby = ({ onStart, onStartText }: Props) => {
                       ideas, or just say hi — then move on whenever you like.
                     </p>
                   </div>
+
+                  <div className="w-full lg:w-[380px] lg:shrink-0">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                      <h2 className="text-[17px] font-medium tracking-[-0.02em]">
+                        Start Chatting
+                      </h2>
+                      <p className="text-[13px] text-muted-foreground">
+                        Choose how you want to connect.
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex flex-col gap-3">
+                      <Card className="group relative overflow-hidden p-4 transition-colors duration-200 hover:border-white/[0.14]">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                        />
+                        <div className="flex items-start justify-between">
+                          <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.05] shadow-tactile">
+                            <Video className="h-4 w-4" />
+                          </span>
+                          <span className="font-mono text-[10px] tracking-[0.16em] text-faint">
+                            01
+                          </span>
+                        </div>
+
+                        <h3 className="mt-3 text-[16px] font-medium tracking-[-0.02em]">
+                          Video chat
+                        </h3>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+                          Face to face with a random developer. Camera and mic stay
+                          on your device.
+                        </p>
+
+                        <div className="mt-3 flex items-center gap-3 border-t border-white/[0.06] pt-3">
+                          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                            <Camera className="h-3 w-3" />
+                            camera
+                          </span>
+                          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                            <Mic className="h-3 w-3" />
+                            mic
+                          </span>
+                          <span className="ml-auto text-[11px] text-muted-foreground">
+                            required
+                          </span>
+                        </div>
+
+                        <Button
+                          size="default"
+                          className="mt-4 w-full"
+                          onClick={() => setView("devices")}
+                        >
+                          Start Video Chat
+                          <ArrowRight className="h-4 w-4 opacity-60 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        </Button>
+                      </Card>
+
+                      <Card className="group relative overflow-hidden p-4 transition-colors duration-200 hover:border-white/[0.14]">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                        />
+                        <div className="flex items-start justify-between">
+                          <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-white/[0.05] shadow-tactile">
+                            <MessagesSquare className="h-4 w-4" />
+                          </span>
+                          <span className="font-mono text-[10px] tracking-[0.16em] text-faint">
+                            02
+                          </span>
+                        </div>
+
+                        <h3 className="mt-3 text-[16px] font-medium tracking-[-0.02em]">
+                          Text chat
+                        </h3>
+                        <p className="mt-1 text-[12.5px] leading-relaxed text-muted-foreground">
+                          A quiet room for words. No camera, no microphone, no
+                          permission prompts.
+                        </p>
+
+                        <div className="mt-3 flex items-center gap-3 border-t border-white/[0.06] pt-3">
+                          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                            <Camera className="h-3 w-3" />
+                            camera
+                          </span>
+                          <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-faint">
+                            <Mic className="h-3 w-3" />
+                            mic
+                          </span>
+                          <span className="ml-auto text-[11px] text-muted-foreground">
+                            off
+                          </span>
+                        </div>
+
+                        <Button
+                          size="default"
+                          variant="secondary"
+                          className="mt-4 w-full"
+                          onClick={() => void onStartText()}
+                        >
+                          Start Text Chat
+                          <ArrowRight className="h-4 w-4 opacity-60 transition-transform duration-200 group-hover:translate-x-0.5" />
+                        </Button>
+                      </Card>
+                    </div>
+                  </div>
                 </>
               )}
             </div>
           </div>
 
-          <section className="mt-12 border-t border-white/[0.06] pt-8 sm:mt-16">
+          <section className="mt-10 border-t border-white/[0.06] pt-7 sm:mt-12">
             <div className="grid gap-6 sm:grid-cols-3 sm:gap-8">
               {STEPS.map((step) => (
                 <div key={step.number} className="flex gap-3">
