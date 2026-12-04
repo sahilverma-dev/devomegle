@@ -9,6 +9,7 @@ import { useState } from "react";
 
 import DeviceCheck from "./device-check";
 import Header from "./header";
+import LobbyConnectionDiagram from "./lobby-connection-diagram";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -61,7 +62,7 @@ const Lobby = ({ onStart, onStartText }: Props) => {
               className={cn(
                 "animate-fade-up",
                 view === "choose" &&
-                  "flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12"
+                "flex flex-col gap-10 lg:flex-row lg:items-start lg:gap-12"
               )}
             >
               {view === "devices" ? (
@@ -93,6 +94,8 @@ const Lobby = ({ onStart, onStartText }: Props) => {
                       One tap opens a room. A stranger joins. Talk code, trade
                       ideas, or just say hi — then move on whenever you like.
                     </p>
+
+                    <LobbyConnectionDiagram className="mt-7" />
                   </div>
 
                   <div className="w-full lg:w-[380px] lg:shrink-0">
@@ -200,6 +203,7 @@ const Lobby = ({ onStart, onStartText }: Props) => {
                       </Card>
                     </div>
                   </div>
+
                 </>
               )}
             </div>
