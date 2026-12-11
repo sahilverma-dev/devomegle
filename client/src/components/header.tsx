@@ -4,7 +4,6 @@ import { ChevronDown, Copy, LogOut } from "lucide-react";
 
 import Logo from "@/components/logo";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { StatusDot } from "@/components/ui/status-dot";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,15 +30,10 @@ const Header = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-transparent backdrop-blur-xl">
+    <header>
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <Logo />
-          <span className="hidden h-4 w-px bg-white/10 sm:block" />
-          <span className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-faint sm:flex">
-            <StatusDot tone="live" />
-            random match network
-          </span>
         </div>
 
         <DropdownMenu>

@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   Camera,
   CameraOff,
+  FlipHorizontal2,
   Github,
   Maximize2,
   MessageCircle,
@@ -15,7 +16,6 @@ import {
   Send,
   SkipForward,
   Timer,
-  Video,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,13 +24,14 @@ import Logo from "@/components/logo";
 import DeviceMenu from "@/components/device-menu";
 import VideoLayoutPicker from "@/components/video-layout-picker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Message, MessageAvatar, MessageContent } from "@/components/ui/message";
 import { StatusDot } from "@/components/ui/status-dot";
 import { Tooltip } from "@/components/ui/tooltip";
 import { formatDuration, useElapsed } from "@/hooks/useElapsed";
-import { useWebRTC } from "@/hooks";
+import { useAuth, useWebRTC } from "@/hooks";
 import type { SignalUser } from "@/firebase/rooms";
 import type { ChatStatus } from "@/hooks/useMatchMaking";
 import type { MediaMode } from "@/providers/WebRTCProvider";
@@ -60,6 +61,9 @@ const initials = (user: SignalUser | null) =>
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+const initialsForName = (name: string | null | undefined) =>
+  (name ?? "you").split(" ").join("").slice(0, 2).toUpperCase();
 
 const peerName = (user: SignalUser | null) => user?.displayName ?? "Stranger";
 
@@ -118,6 +122,35 @@ const PaneBadge = ({
     </div>
   );
 };
+
+/** Per-pane control that mirrors a feed horizontally. */
+const FlipPaneButton = ({
+  flipped,
+  label,
+  onToggle,
+  className,
+}: {
+  flipped: boolean;
+  label: string;
+  onToggle: () => void;
+  className?: string;
+}) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    aria-label={label}
+    aria-pressed={flipped}
+    title={label}
+    className={cn(
+      "absolute bottom-0 right-0 z-10 grid h-7 w-7 place-items-center rounded-lg border border-white/15 bg-black/50 text-white/70 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal/60 focus-visible:ring-offset-2 focus-visible:ring-offset-background md:h-8 md:w-8",
+      flipped &&
+      "border-signal/45 bg-signal/15 text-signal hover:bg-signal/20 hover:text-signal",
+      className
+    )}
+  >
+    <FlipHorizontal2 className="h-3.5 w-3.5 md:h-4 md:w-4" />
+  </button>
+);
 
 const WaitingState = ({
   waiting,
@@ -250,6 +283,7 @@ const WideControl = ({
 );
 
 const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
+  const { user } = useAuth();
   const stageRef = useRef<HTMLDivElement>(null);
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const previewVideoRef = useRef<HTMLVideoElement>(null);
@@ -278,6 +312,8 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [layout, setLayout] = useState<VideoLayout>(() => readVideoLayout());
   const [flipped, setFlipped] = useState(() => readFlipped());
+  const [remoteMirrored, setRemoteMirrored] = useState(false);
+  const [localMirrored, setLocalMirrored] = useState(true);
   const dragControls = useDragControls();
 
   const isTextMode = mode === "text";
@@ -294,6 +330,11 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
       ? "Waiting room"
       : "Matching you...";
   const githubProfile = safeGithubUrl(stranger?.githubUrl);
+  const peerUsername = githubProfile?.split("/").pop() ?? null;
+  const selfName = user?.displayName ?? user?.email ?? "you";
+  const selfInitials = initialsForName(
+    user?.displayName ?? user?.email ?? "me"
+  );
 
   useEffect(() => {
     writeVideoLayout(layout);
@@ -386,27 +427,45 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <Logo showWordmark={false} markClassName="h-7 w-7 rounded-lg" />
           <span className="hidden h-4 w-px bg-white/10 md:block" />
-          <Badge variant="outline" className="hidden sm:inline-flex">
-            {mode === "video" ? (
-              <Video className="h-3 w-3" />
-            ) : (
-              <MessageCircle className="h-3 w-3" />
-            )}
-            {mode}
-          </Badge>
 
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-medium leading-tight tracking-[-0.01em]">
-              {displayName}
-            </p>
-            <p className="mt-1 flex items-center gap-1.5 font-mono text-[9px] uppercase leading-none tracking-[0.14em] text-faint">
-              <StatusDot
-                tone={connection.tone}
-                pulse={showWaiting}
-                className="h-1 w-1"
-              />
-              {connection.label}
-            </p>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <Avatar className="h-8 w-8 shrink-0 rounded-lg">
+              <AvatarImage src={stranger?.photoURL ?? undefined} />
+              <AvatarFallback className="text-[10px]">
+                {stranger ? initials(stranger) : "—"}
+              </AvatarFallback>
+            </Avatar>
+
+            <div className="min-w-0">
+              <p className="truncate text-[13px] font-medium leading-tight tracking-[-0.01em]">
+                {displayName}
+              </p>
+              <p className="mt-1 flex min-w-0 items-center gap-1.5 font-mono text-[9px] uppercase leading-none tracking-[0.14em] text-faint">
+                <StatusDot
+                  tone={connection.tone}
+                  pulse={showWaiting}
+                  className="h-1 w-1"
+                />
+                <span className="truncate">{connection.label}</span>
+                {peerUsername && (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="h-2.5 w-px shrink-0 bg-white/15"
+                    />
+                    <a
+                      href={githubProfile ?? undefined}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      title={`Open ${peerUsername} on GitHub`}
+                      className="truncate normal-case tracking-normal text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      @{peerUsername}
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
           </div>
 
           {githubProfile && (
@@ -445,10 +504,14 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
               {formatDuration(elapsed)}
             </span>
           </div>
-          <Avatar className="h-8 w-8 rounded-lg">
-            <AvatarImage src={stranger?.photoURL ?? undefined} />
+          <Avatar
+            className="h-8 w-8 rounded-lg"
+            title={selfName}
+            aria-label={`Signed in as ${selfName}`}
+          >
+            <AvatarImage src={user?.photoURL ?? undefined} alt={selfName} />
             <AvatarFallback className="text-[10px]">
-              {stranger ? initials(stranger) : "—"}
+              {selfInitials}
             </AvatarFallback>
           </Avatar>
         </div>
@@ -460,7 +523,7 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
             <Card className="p-5">
               <div className="flex items-center justify-between">
                 <span className="eyebrow">peer</span>
-                <StatusDot tone={connection.tone} pulse={showWaiting} />
+
               </div>
 
               <div className="mt-4 flex items-center gap-3">
@@ -517,7 +580,6 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
               </dl>
 
               <p className="mt-4 flex gap-2 text-[11px] leading-relaxed text-muted-foreground">
-                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-signal" />
                 This conversation is peer-to-peer and disappears when the room
                 closes.
               </p>
@@ -557,9 +619,9 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                 "relative h-full w-full min-h-0",
                 isPip ? "block" : "grid gap-2 p-2 md:gap-3 md:p-3",
                 layout === "split" &&
-                  "grid-rows-2 md:grid-cols-2 md:grid-rows-1",
+                "grid-rows-2 md:grid-cols-2 md:grid-rows-1",
                 layout === "call" &&
-                  "grid-rows-[minmax(0,1fr)_32%] md:grid-cols-[minmax(0,1fr)_minmax(200px,26%)] md:grid-rows-1"
+                "grid-rows-[minmax(0,1fr)_32%] md:grid-cols-[minmax(0,1fr)_minmax(200px,26%)] md:grid-rows-1"
               )}
             >
               <div
@@ -570,13 +632,13 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                     ? !flipped
                       ? cn("absolute inset-0", showWaiting && "bg-transparent")
                       : cn(
-                          "absolute right-3 top-3 z-10 aspect-[3/4] w-[88px] rounded-xl border border-white/15 shadow-float md:bottom-4 md:left-auto md:right-4 md:top-auto md:aspect-video md:w-52",
-                          showWaiting && "hidden"
-                        )
-                    : cn(
-                        "rounded-xl border border-white/[0.08]",
-                        flipped && "order-2"
+                        "absolute right-3 top-3 z-10 aspect-[3/4] w-[88px] rounded-xl border border-white/15 shadow-float md:bottom-4 md:left-auto md:right-4 md:top-auto md:aspect-video md:w-52",
+                        showWaiting && "hidden"
                       )
+                    : cn(
+                      "rounded-xl border border-white/[0.08]",
+                      flipped && "order-2"
+                    )
                 )}
               >
                 <video
@@ -586,7 +648,8 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                   playsInline
                   className={cn(
                     "h-full w-full object-cover transition-opacity duration-500",
-                    isPeerConnected ? "opacity-100" : "opacity-0"
+                    isPeerConnected ? "opacity-100" : "opacity-0",
+                    remoteMirrored && "-scale-x-100"
                   )}
                 />
 
@@ -621,6 +684,17 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                       : "left-2 top-2"
                   }
                 />
+
+                <FlipPaneButton
+                  flipped={remoteMirrored}
+                  label="Mirror remote video"
+                  onToggle={() => setRemoteMirrored((current) => !current)}
+                  className={
+                    isPip && flipped
+                      ? "left-2 top-2"
+                      : "bottom-2 right-2 md:bottom-auto md:right-16 md:top-3"
+                  }
+                />
               </div>
 
               <div
@@ -631,13 +705,13 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                     ? flipped
                       ? "absolute inset-0"
                       : cn(
-                          "absolute right-3 top-3 z-10 aspect-[3/4] w-[88px] rounded-xl border border-white/15 shadow-float md:bottom-4 md:left-auto md:right-4 md:top-auto md:aspect-video md:w-52",
-                          showWaiting && "hidden"
-                        )
-                    : cn(
-                        "rounded-xl border border-white/[0.08]",
-                        flipped && "order-1"
+                        "absolute right-3 top-3 z-10 aspect-[3/4] w-[88px] rounded-xl border border-white/15 shadow-float md:bottom-4 md:left-auto md:right-4 md:top-auto md:aspect-video md:w-52",
+                        showWaiting && "hidden"
                       )
+                    : cn(
+                      "rounded-xl border border-white/[0.08]",
+                      flipped && "order-1"
+                    )
                 )}
               >
                 <video
@@ -646,7 +720,10 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                   autoPlay
                   muted
                   playsInline
-                  className="h-full w-full -scale-x-100 object-cover"
+                  className={cn(
+                    "h-full w-full object-cover",
+                    localMirrored && "-scale-x-100"
+                  )}
                 />
 
                 {!isLocalVideoActive && (
@@ -673,6 +750,17 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                     isPip
                       ? "bottom-3 left-3 md:bottom-4 md:left-4"
                       : "left-2 top-2"
+                  }
+                />
+
+                <FlipPaneButton
+                  flipped={localMirrored}
+                  label="Mirror your video"
+                  onToggle={() => setLocalMirrored((current) => !current)}
+                  className={
+                    isPip && !flipped
+                      ? "left-2 top-2"
+                      : "bottom-2 right-2 md:bottom-auto md:right-16 md:top-3"
                   }
                 />
               </div>
@@ -856,21 +944,32 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
                           duration: 0.18,
                           ease: [0.22, 1, 0.36, 1],
                         }}
-                        className={cn(
-                          "flex",
-                          mine ? "justify-end" : "justify-start"
-                        )}
                       >
-                        <div
-                          className={cn(
-                            "max-w-[86%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-[13px] leading-relaxed",
-                            mine
-                              ? "rounded-br-md bg-primary text-primary-foreground"
-                              : "rounded-bl-md border border-white/[0.06] bg-white/[0.055] text-foreground"
-                          )}
-                        >
-                          {message.text}
-                        </div>
+                        <Message align={mine ? "end" : "start"}>
+                          <MessageAvatar>
+                            <Avatar className="h-7 w-7 rounded-lg">
+                              <AvatarImage
+                                src={
+                                  (mine ? user?.photoURL : stranger?.photoURL) ??
+                                  undefined
+                                }
+                                alt={mine ? selfName : peerName(stranger)}
+                              />
+                              <AvatarFallback className="text-[9px]">
+                                {mine ? selfInitials : initials(stranger)}
+                              </AvatarFallback>
+                            </Avatar>
+                          </MessageAvatar>
+
+                          <MessageContent>
+                            <Bubble
+                              variant={mine ? "primary" : "default"}
+                              align={mine ? "end" : "start"}
+                            >
+                              <BubbleContent>{message.text}</BubbleContent>
+                            </Bubble>
+                          </MessageContent>
+                        </Message>
                       </motion.div>
                     );
                   })
@@ -942,16 +1041,6 @@ const Chat = ({ status, mode, stranger, onEnd, onNext }: Props) => {
       <div className="relative z-20 shrink-0 border-t border-white/[0.06] bg-background/90 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl md:px-3 md:pb-3 md:pt-3">
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-1.5 md:gap-2">
-            {isTextMode && (
-              <span className="flex items-center gap-2 truncate pl-1 font-mono text-[9px] uppercase tracking-[0.14em] text-faint">
-                <StatusDot
-                  tone={connection.tone}
-                  pulse={showWaiting}
-                  className="h-1 w-1"
-                />
-                {messages.length} msg · p2p
-              </span>
-            )}
             {!isTextMode && (
               <>
                 <ControlButton

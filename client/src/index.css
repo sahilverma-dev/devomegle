@@ -51,6 +51,10 @@
     --icon-swap-blur: 2px;
     --icon-swap-start-scale: 0.25;
     --icon-swap-ease: ease-in-out;
+
+    /* transitions.dev motion values: card resize */
+    --resize-dur: 300ms;
+    --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   * {
@@ -78,6 +82,13 @@
   ::selection {
     background: hsl(var(--signal) / 0.28);
     color: hsl(var(--foreground));
+  }
+
+  /* Light surfaces: the default light selection text would disappear. */
+  .bg-primary::selection,
+  .bg-primary *::selection {
+    background: hsl(var(--signal) / 0.4);
+    color: hsl(var(--signal-foreground));
   }
 
   :focus-visible {
@@ -306,6 +317,14 @@
   transform: scale(var(--icon-swap-start-scale));
 }
 
+/* transitions.dev — card resize (tween a container between layout heights) */
+.t-resize {
+  transition:
+    width var(--resize-dur) var(--resize-ease),
+    height var(--resize-dur) var(--resize-ease);
+  will-change: width, height;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .t-skel-skeleton,
   .t-skel-content {
@@ -317,6 +336,10 @@
   }
 
   .t-icon-swap .t-icon {
+    transition: none !important;
+  }
+
+  .t-resize {
     transition: none !important;
   }
 }

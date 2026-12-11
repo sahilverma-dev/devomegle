@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { RotateCcw } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { StatusDot } from "@/components/ui/status-dot";
 import { cn } from "@/lib/utils";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -136,7 +135,6 @@ const LobbyConnectionDiagram = ({ className }: Props) => {
           <div>
             <div className="flex items-center gap-2">
               <span className="eyebrow">connection</span>
-              <StatusDot tone="live" className="h-1 w-1" />
             </div>
             <h2
               id={`${uid}-title`}

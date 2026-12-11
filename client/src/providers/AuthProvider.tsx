@@ -112,6 +112,18 @@ const githubUrlFromCredential = (credential: UserCredential) => {
         : null;
 };
 
+/**
+ * Firebase names its providers with a domain suffix (`google.com`,
+ * `github.com`) and leaves the list empty for anonymous accounts. The profile
+ * stores the short name so the document stays readable on its own.
+ */
+const providerName = (currentUser: User) => {
+    const providerId = currentUser.providerData[0]?.providerId;
+
+    if (providerId) return providerId.split(".")[0];
+    return currentUser.isAnonymous ? "anonymous" : "unknown";
+};
+
 const persistUser = async (currentUser: User, githubUrl: string | null) => {
     const githubUsername = githubUrl?.split("/").pop() ?? null;
 
@@ -122,6 +134,7 @@ const persistUser = async (currentUser: User, githubUrl: string | null) => {
             email: currentUser.email,
             photoURL: currentUser.photoURL,
             phoneNumber: currentUser.phoneNumber,
+            provider: providerName(currentUser),
             url: window.location.host,
             timestamp: serverTimestamp(),
             ...(githubUsername ? { githubUsername } : {}),
